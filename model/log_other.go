@@ -245,9 +245,6 @@ func formatLogOtherJSON(value string, visibility logOtherVisibility, logType int
 	changed := false
 	if visibility == logOtherVisibilityUser {
 		privateKeys := []string{logOtherAdminInfoKey, logOtherRootInfoKey, logOtherAuditInfoKey}
-		if logType == LogTypeError {
-			privateKeys = append(privateKeys, "group", "group_name", "upstream_group")
-		}
 		for _, key := range privateKeys {
 			if _, exists := values[key]; exists {
 				delete(values, key)
@@ -270,6 +267,14 @@ func formatLogOtherJSON(value string, visibility logOtherVisibility, logType int
 		}
 	}
 
+	if logType == LogTypeError {
+		for _, key := range []string{"group", "group_name", "upstream_group"} {
+			if _, exists := values[key]; exists {
+				delete(values, key)
+				changed = true
+			}
+		}
+	}
 	if !changed {
 		return value
 	}

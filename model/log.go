@@ -138,14 +138,13 @@ func FormatRootLogs(logs []*Log) {
 }
 
 func (log *Log) formatForViewer(visibility logOtherVisibility) {
-	filter := common.PublicErrorText
-	if visibility == logOtherVisibilityUser {
-		if log.Type == LogTypeError {
-			log.Group = ""
-		}
-		filter = func(message string) string {
-			return i18n.PublicRelayMessage(nil, 0, common.PublicErrorText(message))
-		}
+	if visibility == logOtherVisibilityUser && log.Type == LogTypeError {
+		log.Group = ""
+	}
+	// Admins can inspect local routing, but upstream group names must stay
+	// out of error messages in every log view, including historical exports.
+	filter := func(message string) string {
+		return i18n.PublicRelayMessage(nil, 0, common.PublicErrorText(message))
 	}
 	if log.Type == LogTypeError || log.Type == LogTypeRefund {
 		log.Content = filter(log.Content)
